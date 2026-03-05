@@ -1,0 +1,143 @@
+/* ================================
+   FITBUDDY AI FITNESS PLANNER CSS
+   Author: FitBuddy Project
+   ================================= */
+
+/* Import modern Google Font */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+/* Reset default browser styling */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+/* Body styling */
+
+body{
+    font-family:'Poppins',sans-serif;
+    background:linear-gradient(135deg,#1e3c72,#2a5298);
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+}
+
+/* Main container */
+
+.container{
+    background:rgba(255,255,255,0.1);
+    padding:40px;
+    border-radius:15px;
+    width:420px;
+    backdrop-filter:blur(10px);
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+    animation:fadeIn 1.2s ease;
+}
+
+/* Heading style */
+
+h2{
+    text-align:center;
+    margin-bottom:25px;
+    font-weight:600;
+}
+
+/* Symbol before heading */
+
+h2::before{
+    content:"🏋️ ";
+}
+
+/* Label style */
+
+label{
+    font-size:14px;
+}
+
+/* Input fields */
+
+input,select,textarea{
+    width:100%;
+    padding:10px;
+    margin-top:6px;
+    margin-bottom:15px;
+    border:none;
+    border-radius:6px;
+    outline:none;
+}
+
+/* Button style */
+
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#ff7b00;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+/* Button hover animation */
+
+button:hover{
+    background:#ff9500;
+    transform:scale(1.05);
+}
+
+/* Plan display */
+
+pre{
+    background:rgba(0,0,0,0.3);
+    padding:15px;
+    border-radius:8px;
+    margin-bottom:20px;
+    overflow:auto;
+}
+
+/* Tip box */
+
+.tip{
+    background:#00c896;
+    padding:12px;
+    border-radius:8px;
+    margin-bottom:20px;
+}
+
+/* Tip icon */
+
+.tip::before{
+    content:"💡 ";
+}
+
+/* Animation */
+
+@keyframes fadeIn{
+
+    from{
+        opacity:0;
+        transform:translateY(20px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+
+}
+
+/* Small responsive improvement */
+
+@media(max-width:500px){
+
+.container{
+    width:90%;
+}
+
+}

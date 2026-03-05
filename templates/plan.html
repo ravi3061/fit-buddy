@@ -1,0 +1,29 @@
+<body>
+
+<div class="container">
+
+<h2>Your AI Workout Plan</h2>
+
+<pre>
+{{plan}}
+</pre>
+
+<div class="tip">
+{{tip}}
+</div>
+
+<h3>✏ Improve your plan</h3>
+
+<form action="/feedback" method="post">
+
+<input type="hidden" name="user_id" value="{{user_id}}">
+
+<textarea name="feedback" placeholder="Example: add more cardio"></textarea>
+
+<button type="submit">Update Plan 🔄</button>
+
+</form>
+
+</div>
+
+</body>

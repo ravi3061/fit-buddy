@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<title>FitBuddy AI Planner</title>
+
+<!-- Connect CSS file from static folder -->
+<link rel="stylesheet" href="/static/style.css">
+
+</head>
+
+<body>
+
+<!-- Main container for UI -->
+<div class="container">
+
+<h2>🏋️ FitBuddy AI Fitness Planner</h2>
+
+<p style="text-align:center;">
+Enter your details to generate a personalized workout plan.
+</p>
+
+<form action="/generate-plan" method="post">
+
+<!-- Name Input -->
+<label>👤 Name</label>
+<input type="text" name="name" placeholder="Enter your name" required>
+
+<!-- Age Input -->
+<label>🎂 Age</label>
+<input type="number" name="age" placeholder="Enter your age" required>
+
+<!-- Weight Input -->
+<label>⚖ Weight (kg)</label>
+<input type="number" name="weight" placeholder="Enter your weight" required>
+
+<!-- Fitness Goal -->
+<label>🎯 Fitness Goal</label>
+<select name="goal">
+
+<option value="weight loss">Weight Loss</option>
+
+<option value="muscle gain">Muscle Gain</option>
+
+<option value="general wellness">General Wellness</option>
+
+</select>
+
+<!-- Workout Intensity -->
+<label>🔥 Workout Intensity</label>
+<select name="intensity">
+
+<option value="low">Low</option>
+
+<option value="medium">Medium</option>
+
+<option value="high">High</option>
+
+</select>
+
+<!-- Submit Button -->
+<button type="submit">
+Generate AI Workout Plan 🚀
+</button>
+
+</form>
+
+</div>
+
+</body>
+</html>
