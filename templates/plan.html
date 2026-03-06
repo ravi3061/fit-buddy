@@ -1,29 +1,325 @@
-<body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitBuddy | Your 7-Day Plan</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Plan Page Specific Styles */
+        .plan-page-body {
+            background: #f4f5f7;
+            min-height: 100vh;
+            padding-bottom: 4rem;
+        }
 
-<div class="container">
+        .plan-page-wrap {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 2.5rem 2rem;
+        }
 
-<h2>Your AI Workout Plan</h2>
+        .plan-page-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
 
-<pre>
-{{plan}}
-</pre>
+        .plan-page-header h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #111;
+        }
 
-<div class="tip">
-{{tip}}
-</div>
+        .plan-page-header h1 span {
+            color: #ffcc00;
+        }
 
-<h3>✏ Improve your plan</h3>
+        .plan-page-header p {
+            color: #555;
+            margin-top: 0.5rem;
+            font-size: 1rem;
+        }
 
-<form action="/feedback" method="post">
+        /* Day Cards */
+        .plan-days-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
 
-<input type="hidden" name="user_id" value="{{user_id}}">
+        .day-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            border-left: 5px solid #ffcc00;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
 
-<textarea name="feedback" placeholder="Example: add more cardio"></textarea>
+        .day-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
 
-<button type="submit">Update Plan 🔄</button>
+        .day-label {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin-bottom: 0.4rem;
+        }
 
-</form>
+        .day-title {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #111;
+            margin-bottom: 0.5rem;
+        }
 
-</div>
+        .day-detail {
+            font-size: 0.95rem;
+            color: #444;
+            line-height: 1.6;
+        }
+
+        /* Raw plan fallback */
+        .plan-raw {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            white-space: pre-wrap;
+            font-family: 'Open Sans', sans-serif;
+            font-size: 0.95rem;
+            color: #333;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+        }
+
+        /* Tip Card */
+        .tip-card {
+            background: #111;
+            color: white;
+            border-radius: 10px;
+            padding: 1.75rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1.25rem;
+            align-items: flex-start;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+        }
+
+        .tip-icon-wrap {
+            background: #ffcc00;
+            color: #111;
+            border-radius: 50%;
+            width: 46px;
+            height: 46px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .tip-body h4 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #ffcc00;
+            margin-bottom: 0.4rem;
+        }
+
+        .tip-body p {
+            font-size: 0.97rem;
+            color: #ddd;
+            line-height: 1.7;
+        }
+
+        /* Feedback Section */
+        .feedback-card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            margin-bottom: 2rem;
+        }
+
+        .feedback-card h3 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #111;
+            margin-bottom: 0.4rem;
+        }
+
+        .feedback-card p {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .feedback-card textarea {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-family: 'Open Sans', sans-serif;
+            font-size: 0.95rem;
+            resize: vertical;
+            min-height: 100px;
+            background: #fafafa;
+            color: #111;
+            transition: border-color 0.2s;
+        }
+
+        .feedback-card textarea:focus {
+            outline: none;
+            border-color: #ffcc00;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(255,204,0,0.2);
+        }
+
+        .btn-regenerate {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: #111;
+            color: #ffcc00;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 0.9rem 1.75rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .btn-regenerate:hover {
+            background: #333;
+            transform: translateY(-2px);
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            color: #555;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover {
+            color: #111;
+        }
+
+        @media (max-width: 600px) {
+            .plan-days-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="plan-page-body">
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fa-solid fa-person-running text-yellow"></i>
+                <div class="logo-text-group">
+                    <span class="logo-main">fit buddy</span>
+                    <span class="logo-sub">Create, Manage, Optimize</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="plan-page-wrap">
+
+        <!-- Header -->
+        <div class="plan-page-header">
+            <h1>Your <span>7-Day</span> Workout Plan</h1>
+            {% if name %}
+            <p>Personalized for <strong>{{ name }}</strong> — Goal: <strong>{{ goal | capitalize }}</strong></p>
+            {% endif %}
+        </div>
+
+        <!-- Day-by-day Plan Cards -->
+        <div class="plan-days-grid">
+            {% set days = plan.split('\n') %}
+            {% for line in days %}
+                {% set line = line.strip() %}
+                {% if line and (line.lower().startswith('day') or line.lower().startswith('**day')) %}
+                    {% set clean = line.replace('**', '') %}
+                    {% if ':' in clean %}
+                        {% set parts = clean.split(':', 1) %}
+                        <div class="day-card">
+                            <div class="day-label">{{ parts[0].strip() }}</div>
+                            <div class="day-title">{{ parts[1].strip().split('-')[0].strip() if '-' in parts[1] else parts[1].strip() }}</div>
+                            {% if '-' in parts[1] %}
+                            <div class="day-detail">{{ parts[1].strip().split('-', 1)[1].strip() }}</div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- If AI didn't format days as expected, show raw plan as fallback -->
+        {% set has_days = false %}
+        {% for line in plan.split('\n') %}
+            {% if line.strip().lower().startswith('day') %}{% set has_days = true %}{% endif %}
+        {% endfor %}
+
+        {% if not plan.lower().__contains__('day 1') %}
+        <div class="plan-raw">{{ plan }}</div>
+        {% endif %}
+
+        <!-- Nutrition / Recovery Tip (Scenario 3) -->
+        <div class="tip-card">
+            <div class="tip-icon-wrap">
+                <i class="fa-solid fa-lightbulb"></i>
+            </div>
+            <div class="tip-body">
+                <h4>💡 Nutrition &amp; Recovery Tip</h4>
+                <p>{{ tip }}</p>
+            </div>
+        </div>
+
+        <!-- Feedback Section (Scenario 2) -->
+        <div class="feedback-card">
+            <h3>🔄 Want to adjust your plan?</h3>
+            <p>Tell the AI how to refine it — e.g. "More cardio", "Add rest days", "I don't have dumbbells".</p>
+            <form action="/feedback" method="post">
+                <input type="hidden" name="user_id" value="{{ user_id }}">
+                <textarea name="feedback" placeholder='E.g., "Make it harder", "More focus on cardio", "Include more rest days"' required minlength="5"></textarea>
+                <button type="submit" class="btn-regenerate">
+                    <i class="fa-solid fa-rotate"></i> Regenerate Plan
+                </button>
+            </form>
+        </div>
+
+        <!-- Back Link -->
+        <a href="/" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i> Start Over / New Plan
+        </a>
+
+    </div>
 
 </body>
+</html>

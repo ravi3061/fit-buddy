@@ -1,5 +1,6 @@
 
-from fastapi import FastAPI, Request, Form
+import logging
+from fastapi import FastAPI, Request, Form, HTTPException
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
@@ -8,14 +9,22 @@ from sqlalchemy.orm import Session
 
 from .database import SessionLocal, engine, Base
 from .models import User, Plan
-from .ai_generator import generate_plan
+from .ai_generator import generate_plan, generate_tip
 from .updated_plan import regenerate_plan
+
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s - %(message)s"
+)
+logger = logging.getLogger(__name__)
 
 
 Base.metadata.create_all(bind=engine)
 
 
-app = FastAPI()
+app = FastAPI(title="FitBuddy", description="AI-powered personalized workout plan generator")
 
 
 templates = Jinja2Templates(directory="templates")
@@ -33,8 +42,7 @@ def get_db():
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-
-    # Show the main HTML form
+    logger.info("Home page accessed")
     return templates.TemplateResponse(
         "index.html",
         {"request": request}
@@ -50,23 +58,27 @@ def generate_plan_route(
     goal: str = Form(...),
     intensity: str = Form(...)
 ):
+    logger.info(f"Generating plan for: {name}, age={age}, weight={weight}, goal={goal}, intensity={intensity}")
+
+    # --- Input Validation ---
+    if not name or len(name.strip()) < 2:
+        raise HTTPException(status_code=400, detail="Name must be at least 2 characters.")
+    if age < 10 or age > 100:
+        raise HTTPException(status_code=400, detail="Age must be between 10 and 100.")
+    if weight < 30 or weight > 300:
+        raise HTTPException(status_code=400, detail="Weight must be between 30 and 300 kg.")
+    if goal not in ["weight loss", "muscle gain", "endurance", "general wellness"]:
+        raise HTTPException(status_code=400, detail="Invalid fitness goal selected.")
+    if intensity not in ["low", "medium", "high"]:
+        raise HTTPException(status_code=400, detail="Intensity must be low, medium, or high.")
 
     db = SessionLocal()
 
-    
+    # Generate 7-day AI workout plan
     plan_text = generate_plan(name, age, weight, goal, intensity)
-    plan_text = f"""
-    Day 1: Cardio
-    Day 2: Strength Training
-    Day 3: Yoga
-    Day 4: HIIT
-    Day 5: Upper Body
-    Day 6: Lower Body
-    Day 7: Rest
-    """
 
-    # Generate simple tip
-    tip = f"Tip for {goal}: Stay hydrated and maintain balanced nutrition."
+    # Generate AI-powered nutrition/recovery tip based on goal (Scenario 3)
+    tip = generate_tip(goal)
 
     # Save user in database
     user = User(
@@ -90,15 +102,19 @@ def generate_plan_route(
 
     db.add(plan)
     db.commit()
+    db.close()
 
-    # Show result page
+    logger.info(f"Plan saved for user_id={user.id}")
+
     return templates.TemplateResponse(
         "plan.html",
         {
             "request": request,
             "plan": plan_text,
             "tip": tip,
-            "user_id": user.id
+            "user_id": user.id,
+            "name": name,
+            "goal": goal,
         }
     )
 
@@ -113,25 +129,41 @@ def update_plan(
     user_id: int = Form(...),
     feedback: str = Form(...)
 ):
+    logger.info(f"Feedback received for user_id={user_id}: {feedback}")
+
+    if not feedback or len(feedback.strip()) < 5:
+        raise HTTPException(status_code=400, detail="Please provide more detailed feedback (at least 5 characters).")
 
     db = SessionLocal()
 
     # Find existing plan
     plan = db.query(Plan).filter(Plan.user_id == user_id).first()
 
+    if not plan:
+        db.close()
+        raise HTTPException(status_code=404, detail="Plan not found. Please generate a new plan.")
+
+    # Find user for name/goal context
+    user = db.query(User).filter(User.id == user_id).first()
+
     # Generate updated plan using AI
-    updated_plan = regenerate_plan(plan.workout_plan, feedback)
+    updated_plan_text = regenerate_plan(plan.workout_plan, feedback)
 
     # Save updated plan
-    plan.workout_plan = updated_plan
+    plan.workout_plan = updated_plan_text
     db.commit()
+    db.close()
+
+    logger.info(f"Plan updated for user_id={user_id}")
 
     return templates.TemplateResponse(
         "plan.html",
         {
             "request": request,
-            "plan": updated_plan,
+            "plan": updated_plan_text,
             "tip": plan.tip,
-            "user_id": user_id
+            "user_id": user_id,
+            "name": user.name if user else "",
+            "goal": user.goal if user else "",
         }
     )
