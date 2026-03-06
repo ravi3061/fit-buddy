@@ -2,7 +2,7 @@ try:
         response = model.generate_content(prompt)
         logger.info(f"Nutrition tip generated for goal: {goal}")
         return response.text
-    except Exception as e:
+except Exception as e:
         logger.error(f"AI Error in generate_tip: {e}")
         # Fallback tips by goal
         fallbacks = {

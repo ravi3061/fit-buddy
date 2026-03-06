@@ -102,9 +102,10 @@ def generate_plan_route(
 
     db.add(plan)
     db.commit()
+    user_id_val = user.id
     db.close()
 
-    logger.info(f"Plan saved for user_id={user.id}")
+    logger.info(f"Plan saved for user_id={user_id_val}")
 
     return templates.TemplateResponse(
         "plan.html",
@@ -112,7 +113,7 @@ def generate_plan_route(
             "request": request,
             "plan": plan_text,
             "tip": tip,
-            "user_id": user.id,
+            "user_id": user_id_val,
             "name": name,
             "goal": goal,
         }
@@ -152,6 +153,10 @@ def update_plan(
     # Save updated plan
     plan.workout_plan = updated_plan_text
     db.commit()
+    
+    plan_tip = plan.tip
+    user_name = user.name if user else ""
+    user_goal = user.goal if user else ""
     db.close()
 
     logger.info(f"Plan updated for user_id={user_id}")
@@ -161,9 +166,9 @@ def update_plan(
         {
             "request": request,
             "plan": updated_plan_text,
-            "tip": plan.tip,
+            "tip": plan_tip,
             "user_id": user_id,
-            "name": user.name if user else "",
-            "goal": user.goal if user else "",
+            "name": user_name,
+            "goal": user_goal,
         }
     )
